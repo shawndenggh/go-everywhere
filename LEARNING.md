@@ -98,8 +98,8 @@ go test -race ./...
 
 - 本地依赖一致性、格式、`go vet ./...` 和 `go test -race ./...`：通过。
 - GitHub Actions Workflow YAML 语法检查：通过。
-- GitHub Actions `test`：等待本阶段完成后记录。
-- `main` 必需状态检查：等待本阶段完成后记录。
+- GitHub Actions `test`：PR #2 在提交 `3f83a82` 上通过，耗时约 1 分 25 秒。
+- `main` 必需状态检查：已启用，要求 `test` 成功且分支基于最新 `main`；管理员不能绕过，禁止强制推送和删除 `main`。
 
 ### 下一阶段建议
 
