@@ -134,4 +134,4 @@ GitHub 仓库把名为 `test` 的检查设置为 `main` 的必需状态。该检
 
 ## 如何继续学习
 
-学习过程记录在 [LEARNING.md](LEARNING.md)。开始新会话时，可以让 AI 先阅读 `AGENTS.md`、`README.md`、`LEARNING.md` 和最近的 Git 提交，再根据“下一阶段建议”继续。
+学习过程记录在 [LEARNING.md](LEARNING.md)。开始新会话时，可以让 AI 先阅读 `AGENTS.md`、`README.md`、`LEARNING.md` 和最近的 Git 提交，再由你指定本次要学习的内容；如果暂时没有想法，再让 AI 提供建议。

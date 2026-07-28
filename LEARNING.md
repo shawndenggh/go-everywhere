@@ -1,6 +1,6 @@
 # Go Everywhere 学习记录
 
-每个学习阶段对应一个 Pull Request。这里只记录最终实现、验证结果和下一阶段，不记录逐步操作过程。
+每个学习阶段对应一个 Pull Request。这里只记录最终实现和验证结果，不记录逐步操作过程。
 
 ## 阶段 1：搭建 Gin Web API 基础运行框架
 
@@ -20,7 +20,3 @@
 - `go vet ./...` 和 `go test -race ./...` 通过。
 - `make docker-build` 成功生成 `go-everywhere:dev`。
 - `make docker-run PORT=18082` 启动成功，`/health` 返回 HTTP 200 和预期 JSON。
-
-### 下一阶段
-
-学习 Gin 路由分组和路径参数，增加 `GET /api/v1/hello/:name` 及对应测试；暂不引入数据库、认证、Docker Compose 或 Kubernetes 清单。
