@@ -8,7 +8,7 @@ Go Everywhere 是一个通过逐步学习 Go 和 Gin 搭建起来的 Web API 项
 
 阶段 1：使用 Gin 提供第一个健康检查接口。
 
-当前只有最小的 HTTP 服务和路由测试，还没有引入配置系统、目录分层、数据库、认证、Docker 或 CI。
+当前包含最小的 HTTP 服务、路由测试和合并测试门禁，还没有引入配置系统、目录分层、数据库、认证或 Docker。
 
 ## 环境要求
 
@@ -52,6 +52,22 @@ go test ./...
 ```
 
 测试通过 `setupRouter()` 获得与正式程序相同的路由，并使用 `httptest` 在内存中请求 `/health`，不需要先启动真实服务。
+
+## 合并测试
+
+GitHub Actions 会在以下情况自动运行 `.github/workflows/ci.yml`：
+
+- 有 Pull Request 准备合并到 `main`。
+- 有新提交进入 `main`。
+
+合并测试依次检查：
+
+1. `go.mod` 和 `go.sum` 是否与源码依赖一致。
+2. 所有 Go 文件是否已经使用 `gofmt` 格式化。
+3. `go vet ./...` 静态检查是否通过。
+4. `go test -race ./...` 测试和并发竞争检查是否通过。
+
+GitHub 仓库把名为 `test` 的检查设置为 `main` 的必需状态。该检查失败或尚未完成时，Pull Request 不能合并。
 
 ## 代码入口
 

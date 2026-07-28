@@ -53,3 +53,54 @@ go test ./...
 ### 下一阶段建议
 
 学习路径参数和 API 路由前缀，增加一个简单的 `GET /api/v1/hello/:name` 接口，并为它编写测试。暂时不要引入数据库或复杂的目录结构。
+
+## 阶段 2：建立合并测试门禁
+
+日期：2026-07-28
+
+### 本阶段目标
+
+- 让 GitHub 自动测试每个准备合并到 `main` 的 Pull Request。
+- 测试失败或尚未完成时禁止合并。
+- 保持测试内容与当前项目规模相匹配。
+
+### 完成的代码和配置
+
+- 增加 `.github/workflows/ci.yml`。
+- Pull Request 指向 `main` 或新提交进入 `main` 时运行检查。
+- CI 使用 `go.mod` 中的 Go 版本，不单独维护另一份版本号。
+- `main` 分支要求名为 `test` 的状态检查成功后才能合并。
+
+### 学到的 GitHub Actions 概念
+
+- Workflow 是 `.github/workflows` 目录中的自动化流程。
+- Trigger 决定流程何时运行，本项目监听 `pull_request` 和 `main` 的 `push`。
+- Job 是一组在同一运行环境执行的步骤，本项目只有一个名为 `test` 的 Job。
+- Step 是 Job 中的单个操作，例如安装 Go、检查格式或运行测试。
+- Required status check 是 GitHub 分支保护规则；仅有测试流程还不够，必须把检查设为必需条件才能阻止失败的合并。
+
+### 合并测试执行的检查
+
+```bash
+go mod tidy
+git diff --exit-code -- go.mod go.sum
+gofmt -l <所有受 Git 管理的 Go 文件>
+go vet ./...
+go test -race ./...
+```
+
+### 遇到的问题和解决方法
+
+- GitHub 上曾登记过旧分支的 CI，但它使用 Go 1.26 和已经废弃的目录结构；没有直接复用，而是按当前 Go 1.25.1 单文件项目重新编写。
+- GitHub Actions 只负责产生测试结果；另外配置 `main` 分支保护，才能在 `test` 失败或未完成时阻止合并。
+
+### 测试结果
+
+- 本地依赖一致性、格式、`go vet ./...` 和 `go test -race ./...`：通过。
+- GitHub Actions Workflow YAML 语法检查：通过。
+- GitHub Actions `test`：等待本阶段完成后记录。
+- `main` 必需状态检查：等待本阶段完成后记录。
+
+### 下一阶段建议
+
+继续原定学习路线：学习路径参数和 API 路由前缀，增加 `GET /api/v1/hello/:name`，并观察新的 Pull Request 如何自动触发合并测试。

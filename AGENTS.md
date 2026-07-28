@@ -10,12 +10,13 @@
 
 - Implement one small, understandable capability per learning stage.
 - Explain new Go and Gin concepts with the concrete request path in this repository.
-- Do not introduce configuration frameworks, database access, authentication, containers, CI, or extra directory layers before the learning plan reaches them.
+- Do not introduce configuration frameworks, database access, authentication, containers, or extra directory layers before the learning plan reaches them.
 - Prefer standard-library tools around Gin and avoid dependencies that are not needed by the current stage.
 
 ## Finish a stage
 
-- Add or update focused tests and run `go test ./...`.
+- Add or update focused tests and run the same checks as `.github/workflows/ci.yml`.
 - Update `README.md` when commands or public endpoints change.
 - Append the goal, concepts, commands, problems, test results, and next step to `LEARNING.md`.
 - Keep each completed stage in its own Git commit so the project history remains a readable learning timeline.
+- Do not describe GitHub CI as passed until the remote Actions check has reached a successful terminal state.
