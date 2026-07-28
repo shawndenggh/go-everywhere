@@ -2,64 +2,63 @@
 
 > Build web systems that run everywhere.
 
-Go Everywhere is an open-source web system project built with Go. It aims to provide a practical, modular, and production-oriented foundation for building backend services that can run consistently across local environments, containers, Linux servers, and cloud platforms.
+Go Everywhere 是一个通过逐步学习 Go 和 Gin 搭建起来的 Web API 项目。每个阶段只增加一个容易理解的能力，并通过测试和 Git 提交记录演进过程。
 
-## Project status
+## 当前阶段
 
-🚧 Early stage — project planning and architecture are in progress.
+阶段 1：使用 Gin 提供第一个健康检查接口。
 
-There is no application code yet. The initial work focuses on defining the project scope, architecture, and development workflow before implementation begins.
+当前只有最小的 HTTP 服务和路由测试，还没有引入配置系统、目录分层、数据库、认证、Docker 或 CI。
 
-## Goals
+## 环境要求
 
-- Build a maintainable web system with Go
-- Provide a clear and modular service architecture
-- Run consistently across local, containerized, and cloud environments
-- Offer sensible defaults for configuration, logging, health checks, and testing
-- Keep the project easy to understand, extend, deploy, and contribute to
+- Go 1.25.1
+- Gin 1.12.0
 
-## Planned capabilities
+仓库使用 [mise](https://mise.jdx.dev/) 固定 Go 版本。已经安装 Go 1.25.1 时，也可以直接使用 `go` 命令。
 
-The exact scope will be refined as the project evolves. Possible modules include:
+## 安装依赖
 
-- HTTP API and request routing
-- Configuration and environment management
-- Database access and migrations
-- Authentication and authorization
-- User and role management
-- Structured logging and health checks
-- Error handling and API response conventions
-- Background jobs and scheduled tasks
-- Testing and local development tooling
+```bash
+go mod tidy
+```
 
-## Technology direction
+这条命令会下载 `go.mod` 中声明的依赖，并生成或更新 `go.sum`。
 
-- Go
-- A standard-library-first approach where practical
-- A lightweight HTTP framework or router when it provides clear value
-- PostgreSQL as the initial database target
-- Docker for reproducible local and production environments
+## 启动服务
 
-Technology choices are provisional and may change as the architecture is validated.
+```bash
+go run .
+```
 
-## Development roadmap
+服务启动后监听 `http://localhost:8080`。
 
-- [ ] Define project scope and domain boundaries
-- [ ] Record the initial architecture decision
-- [ ] Establish the Go module and directory structure
-- [ ] Add the minimal HTTP application skeleton
-- [ ] Add configuration, logging, and health checks
-- [ ] Add persistence and migrations
-- [ ] Add authentication and authorization
-- [ ] Add Docker-based local development
-- [ ] Improve documentation, testing, and contribution workflow
+## 访问 API
 
-## Contributing
+```bash
+curl http://localhost:8080/health
+```
 
-Contributions, ideas, and discussions are welcome. Please open an issue before making a large change so the direction can be discussed first.
+预期响应：
 
-Contribution guidelines will be added as the project moves beyond the planning stage.
+```json
+{"status":"ok"}
+```
 
-## License
+## 运行测试
 
-The license has not been selected yet. It will be added before the first code release.
+```bash
+go test ./...
+```
+
+测试通过 `setupRouter()` 获得与正式程序相同的路由，并使用 `httptest` 在内存中请求 `/health`，不需要先启动真实服务。
+
+## 代码入口
+
+- `main()`：创建路由并在 `:8080` 启动服务。
+- `setupRouter()`：注册所有 HTTP 路由。
+- `GET /health`：返回服务当前是否可以响应请求。
+
+## 如何继续学习
+
+学习过程记录在 [LEARNING.md](LEARNING.md)。开始新会话时，可以让 AI 先阅读 `AGENTS.md`、`README.md`、`LEARNING.md` 和最近的 Git 提交，再根据“下一阶段建议”继续。
