@@ -197,7 +197,7 @@ curl http://localhost:8080/health
 - 自定义端口：把 `.env` 临时改为 `PORT=18080` 后，`make dev` 监听 `:18080`，`/health` 返回 HTTP 200。
 - `.env` 忽略规则：通过 `git check-ignore` 验证。
 - 本地依赖一致性、格式、`go vet ./...` 和 `go test -race ./...`：通过。
-- GitHub Actions：等待最新提交推送后记录。
+- GitHub Actions：PR #2 的功能提交 `b2490e8` 已通过 `test`；后续文档更新继续由同一门禁复检。
 
 ### 下一阶段建议
 
