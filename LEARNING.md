@@ -144,7 +144,7 @@ curl http://localhost:8080/health
 - `make dev`：成功执行 `go run .` 并监听 `:8080`。
 - `/health` 冒烟测试：返回 HTTP 200 和 `{"status":"ok"}`。
 - 本地依赖一致性、格式、`go vet ./...` 和 `go test -race ./...`：通过。
-- GitHub Actions：等待最新提交推送后记录。
+- GitHub Actions：PR #2 的功能提交 `82c2165` 已通过 `test`；后续文档更新继续由同一门禁复检。
 
 ### 下一阶段建议
 
