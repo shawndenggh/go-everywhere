@@ -25,13 +25,29 @@ go mod tidy
 
 这条命令会下载 `go.mod` 中声明的依赖，并生成或更新 `go.sum`。
 
+## 配置环境变量
+
+仓库提供 `.env.example` 作为配置模板，真实的 `.env` 不会提交到 Git：
+
+```bash
+cp .env.example .env
+```
+
+当前配置只有启动端口：
+
+```dotenv
+PORT=8080
+```
+
+修改 `.env` 中的 `PORT` 后重新执行 `make dev`，服务就会监听新端口。如果没有配置 `PORT`，程序默认使用 `8080`。
+
 ## 启动服务
 
 ```bash
 make dev
 ```
 
-`make dev` 会执行 `go run .`。服务启动后监听 `http://localhost:8080`。
+`make dev` 会先从 `.env` 加载 `PORT`，再执行 `go run .`。默认访问地址为 `http://localhost:8080`。
 
 ## 访问 API
 
@@ -71,8 +87,10 @@ GitHub 仓库把名为 `test` 的检查设置为 `main` 的必需状态。该检
 
 ## 代码入口
 
-- `Makefile`：提供本地开发命令，`make dev` 用于启动服务。
-- `main()`：创建路由并在 `:8080` 启动服务。
+- `.env.example`：记录项目支持的环境变量及默认示例。
+- `Makefile`：加载 `.env`，`make dev` 用于启动服务。
+- `main()`：创建路由并根据 `PORT` 启动服务。
+- `serverAddress()`：读取 `PORT`，没有配置时使用 `8080`。
 - `setupRouter()`：注册所有 HTTP 路由。
 - `GET /health`：返回服务当前是否可以响应请求。
 

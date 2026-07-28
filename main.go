@@ -3,9 +3,19 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/gin-gonic/gin"
 )
+
+func serverAddress() string {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	return ":" + port
+}
 
 func setupRouter() *gin.Engine {
 	router := gin.Default()
@@ -22,7 +32,7 @@ func setupRouter() *gin.Engine {
 func main() {
 	router := setupRouter()
 
-	if err := router.Run(":8080"); err != nil {
+	if err := router.Run(serverAddress()); err != nil {
 		log.Fatal(err)
 	}
 }

@@ -149,3 +149,56 @@ curl http://localhost:8080/health
 ### 下一阶段建议
 
 学习路径参数和 API 路由前缀，增加 `GET /api/v1/hello/:name`，并为它编写测试。
+
+## 阶段 4：使用环境变量配置启动端口
+
+日期：2026-07-28
+
+### 本阶段目标
+
+- 不修改 Go 源码就能更换服务端口。
+- 用环境变量文件保存本地开发配置。
+- 不把真实环境变量文件提交到 Git。
+
+### 完成的代码和配置
+
+- 新增本地 `.env`，配置 `PORT=8080`。
+- 新增可提交的 `.env.example`，告诉其他开发者需要哪些配置。
+- 新增 `.gitignore`，忽略真实 `.env`。
+- `Makefile` 在执行 `make dev` 前加载并导出 `PORT`。
+- `serverAddress()` 从环境变量读取端口，没有配置时默认使用 `8080`。
+- 测试覆盖默认端口和自定义端口。
+
+### 学到的环境变量概念
+
+- 环境变量是程序运行时从外部读取的配置，不需要写死在源码中。
+- `.env.example` 可以提交，用于说明变量名称和示例值。
+- `.env` 属于每个开发环境自己的配置，即使当前只有端口，也默认不提交。
+- Makefile 的 `-include .env` 表示存在就加载、不存在也不报错。
+- `export PORT` 把 Make 读取到的值传递给 `go run` 启动的程序。
+- Go 通过 `os.Getenv("PORT")` 读取环境变量。
+
+### 使用过的命令
+
+```bash
+cp .env.example .env
+make dev
+curl http://localhost:8080/health
+```
+
+### 遇到的问题和解决方法
+
+- Go 和 Gin 不会自动读取 `.env`；由 Makefile 负责加载，避免为了一个端口额外引入依赖。
+- `.env` 被 Git 忽略，因此新的克隆需要从 `.env.example` 复制一份。
+
+### 测试结果
+
+- 默认端口 `8080`：单元测试通过，本地 `.env` 已恢复为该值。
+- 自定义端口：把 `.env` 临时改为 `PORT=18080` 后，`make dev` 监听 `:18080`，`/health` 返回 HTTP 200。
+- `.env` 忽略规则：通过 `git check-ignore` 验证。
+- 本地依赖一致性、格式、`go vet ./...` 和 `go test -race ./...`：通过。
+- GitHub Actions：等待最新提交推送后记录。
+
+### 下一阶段建议
+
+学习路径参数和 API 路由前缀，增加 `GET /api/v1/hello/:name`，并为它编写测试。
