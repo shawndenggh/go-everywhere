@@ -6,9 +6,9 @@ Go Everywhere 是一个通过逐步学习 Go 和 Gin 搭建起来的 Web API 项
 
 ## 当前阶段
 
-阶段 1：使用 Gin 提供第一个健康检查接口。
+阶段 5：构建可运行的容器镜像。
 
-当前包含最小的 HTTP 服务、路由测试和合并测试门禁，还没有引入配置系统、目录分层、数据库、认证或 Docker。
+当前包含最小的 HTTP 服务、路由测试、合并测试门禁和镜像构建能力，还没有引入配置系统、目录分层、数据库、认证或 Kubernetes 配置。
 
 ## 环境要求
 
@@ -49,6 +49,26 @@ make dev
 
 `make dev` 会先从 `.env` 加载 `PORT`，再执行 `go run .`。默认访问地址为 `http://localhost:8080`。
 
+## 构建镜像
+
+```bash
+make build-image
+```
+
+默认生成名为 `go-everywhere:dev` 的本地镜像。需要自定义镜像名或标签时，可以覆盖 `IMAGE`：
+
+```bash
+make build-image IMAGE=example/go-everywhere:1.0.0
+```
+
+镜像使用多阶段构建：第一阶段编译 Go 程序，最终镜像只包含编译后的二进制文件，不会在容器启动时执行 `go run .`。容器中的 Gin 默认使用 `release` 模式。
+
+可以通过容器环境变量指定启动端口：
+
+```bash
+docker run --rm -p 9090:9090 -e PORT=9090 go-everywhere:dev
+```
+
 ## 访问 API
 
 ```bash
@@ -88,7 +108,9 @@ GitHub 仓库把名为 `test` 的检查设置为 `main` 的必需状态。该检
 ## 代码入口
 
 - `.env.example`：记录项目支持的环境变量及默认示例。
-- `Makefile`：加载 `.env`，`make dev` 用于启动服务。
+- `Makefile`：加载 `.env`，提供 `make dev` 和 `make build-image`。
+- `Dockerfile`：编译 Go 二进制并生成最小运行镜像。
+- `.dockerignore`：防止本地 `.env` 和无关文件进入镜像构建上下文。
 - `main()`：创建路由并根据 `PORT` 启动服务。
 - `serverAddress()`：读取 `PORT`，没有配置时使用 `8080`。
 - `setupRouter()`：注册所有 HTTP 路由。

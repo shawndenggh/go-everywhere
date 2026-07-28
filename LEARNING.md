@@ -202,3 +202,56 @@ curl http://localhost:8080/health
 ### 下一阶段建议
 
 学习路径参数和 API 路由前缀，增加 `GET /api/v1/hello/:name`，并为它编写测试。
+
+## 阶段 5：构建可运行的容器镜像
+
+日期：2026-07-29
+
+### 本阶段目标
+
+- 使用一个固定命令构建项目镜像。
+- 理解开发时的 `go run .` 和容器中运行编译后二进制文件的区别。
+- 保留通过环境变量配置容器启动端口的能力。
+
+### 完成的代码和配置
+
+- 新增 `Dockerfile`，使用 Go 1.25.1 多阶段构建。
+- 最终镜像只包含编译后的 `go-everywhere` 二进制文件。
+- 新增 `.dockerignore`，排除 Git 数据、本地 `.env` 和 Graphify 产物。
+- Makefile 新增 `build-image`，默认构建 `go-everywhere:dev`。
+- 可以通过 `IMAGE` 覆盖镜像名称和标签。
+
+### 学到的 Docker 和 Go 概念
+
+- `go build` 会把 Go 源码编译成可直接运行的二进制文件。
+- 多阶段构建把编译环境和最终运行环境分开，最终镜像不需要 Go 工具链和源代码。
+- `scratch` 是空白基础镜像，适合运行当前不依赖系统文件的静态二进制。
+- `CGO_ENABLED=0` 让当前程序构建为不依赖 C 运行库的二进制。
+- 镜像通过 `GIN_MODE=release` 让 Gin 使用发布模式，本地 `make dev` 仍保留默认开发模式。
+- Kubernetes 或 `docker run -e` 注入的环境变量可以被 `os.Getenv()` 直接读取。
+- `EXPOSE 8080` 用于说明镜像的默认监听端口，不会替程序设置 `PORT`。
+
+### 使用过的命令
+
+```bash
+make build-image
+make build-image IMAGE=example/go-everywhere:1.0.0
+docker run --rm -p 9090:9090 -e PORT=9090 go-everywhere:dev
+```
+
+### 遇到的问题和解决方法
+
+- 生产镜像不应该通过 `go run .` 在每次启动时重新编译；改为在构建阶段执行 `go build`，运行阶段直接启动二进制。
+- 本地 `.env` 不应该复制进镜像；通过 `.dockerignore` 排除，运行时由 Docker 或 Kubernetes 注入环境变量。
+
+### 测试结果
+
+- `make build-image`：成功构建 `go-everywhere:dev`。
+- 镜像检查：最终镜像约 13.4 MB，以非 root 用户 `65532:65532` 运行，入口为 `/go-everywhere`。
+- 容器端口注入：使用 `PORT=18081` 启动后，程序监听 `:18081`。
+- `/health` 容器冒烟测试：返回 HTTP 200 和 `{"status":"ok"}`。
+- 本地依赖一致性、格式、`go vet ./...` 和 `go test -race ./...`：通过。
+
+### 下一阶段建议
+
+继续学习路径参数和 API 路由前缀，增加 `GET /api/v1/hello/:name`，并为它编写测试。暂时不加入镜像推送、Kubernetes 清单或部署流程。
