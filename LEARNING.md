@@ -11,14 +11,12 @@
 
 - 使用 Gin 提供 `GET /health`，返回 `{"status":"ok"}`，并通过 `setupRouter()` 复用正式路由进行 HTTP 测试。
 - 使用 `PORT` 配置启动端口，支持 `.env` 本地开发配置，未配置时默认使用 `8080`。
-- 提供 `make dev`、`make docker-build` 和 `make docker-run` 三个开发命令。
+- Makefile 提供环境初始化、依赖安装、本地开发、测试和 Docker 运行命令。
 - 使用多阶段 Docker 构建生成非 root、Gin release 模式的最小运行镜像。
-- 使用 `docker-compose.local.yaml` 运行本地已构建镜像，模拟部署时的环境变量注入和容器启动方式。
+- 使用 `docker-compose.local.yaml` 运行和清理本地已构建镜像，模拟部署时的环境变量注入和容器启动方式。
 - GitHub Actions 在 Pull Request 和 `main` 推送时执行依赖、格式、静态检查及竞态测试。
 
 ### 验证结果
 
-- `go vet ./...` 和 `go test -race ./...` 通过。
-- `make docker-build` 成功生成 `go-everywhere:dev`。
-- `make docker-run PORT=18082` 启动成功，`/health` 返回 HTTP 200 和预期 JSON。
-- `PORT=18083 docker compose -f docker-compose.local.yaml up -d` 启动成功，`/health` 返回 HTTP 200 和预期 JSON。
+- `make env`、`make install`、`make dev` 和 `make test` 通过。
+- `make docker-build`、`make docker-run` 和 `make docker-down` 通过，`/health` 返回 HTTP 200 和预期 JSON。
