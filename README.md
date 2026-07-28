@@ -2,11 +2,11 @@
 
 > Build web systems that run everywhere.
 
-Go Everywhere 是一个通过逐步学习 Go 和 Gin 搭建起来的 Web API 项目。每个阶段只增加一个容易理解的能力，并通过测试和 Git 提交记录演进过程。
+Go Everywhere 是一个通过逐步学习 Go 和 Gin 搭建起来的 Web API 项目。每个学习阶段对应一个 Pull Request，并通过测试和简洁的阶段总结记录演进过程。
 
 ## 当前阶段
 
-阶段 5：构建可运行的容器镜像。
+阶段 1：搭建 Gin Web API 基础运行框架（PR #2）。
 
 当前包含最小的 HTTP 服务、路由测试、合并测试门禁和镜像构建能力，还没有引入配置系统、目录分层、数据库、认证或 Kubernetes 配置。
 
@@ -52,13 +52,13 @@ make dev
 ## 构建镜像
 
 ```bash
-make build-image
+make docker-build
 ```
 
 默认生成名为 `go-everywhere:dev` 的本地镜像。需要自定义镜像名或标签时，可以覆盖 `IMAGE`：
 
 ```bash
-make build-image IMAGE=example/go-everywhere:1.0.0
+make docker-build IMAGE=example/go-everywhere:1.0.0
 ```
 
 镜像使用多阶段构建：第一阶段编译 Go 程序，最终镜像只包含编译后的二进制文件，不会在容器启动时执行 `go run .`。容器中的 Gin 默认使用 `release` 模式。
@@ -67,6 +67,22 @@ make build-image IMAGE=example/go-everywhere:1.0.0
 
 ```bash
 docker run --rm -p 9090:9090 -e PORT=9090 go-everywhere:dev
+```
+
+## 运行镜像
+
+先使用 `make docker-build` 构建镜像，然后运行：
+
+```bash
+make docker-run
+```
+
+`docker-run` 会读取 `.env` 中的 `PORT`，把相同端口注入容器并映射到本机。没有 `.env` 或没有配置 `PORT` 时使用 `8080`。使用 `Ctrl+C` 停止后，Docker 会自动删除已经停止的容器。
+
+也可以临时覆盖端口或镜像：
+
+```bash
+make docker-run PORT=9090 IMAGE=example/go-everywhere:1.0.0
 ```
 
 ## 访问 API
@@ -108,7 +124,7 @@ GitHub 仓库把名为 `test` 的检查设置为 `main` 的必需状态。该检
 ## 代码入口
 
 - `.env.example`：记录项目支持的环境变量及默认示例。
-- `Makefile`：加载 `.env`，提供 `make dev` 和 `make build-image`。
+- `Makefile`：加载 `.env`，提供 `make dev`、`make docker-build` 和 `make docker-run`。
 - `Dockerfile`：编译 Go 二进制并生成最小运行镜像。
 - `.dockerignore`：防止本地 `.env` 和无关文件进入镜像构建上下文。
 - `main()`：创建路由并根据 `PORT` 启动服务。
