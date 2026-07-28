@@ -28,10 +28,10 @@ go mod tidy
 ## 启动服务
 
 ```bash
-go run .
+make dev
 ```
 
-服务启动后监听 `http://localhost:8080`。
+`make dev` 会执行 `go run .`。服务启动后监听 `http://localhost:8080`。
 
 ## 访问 API
 
@@ -71,6 +71,7 @@ GitHub 仓库把名为 `test` 的检查设置为 `main` 的必需状态。该检
 
 ## 代码入口
 
+- `Makefile`：提供本地开发命令，`make dev` 用于启动服务。
 - `main()`：创建路由并在 `:8080` 启动服务。
 - `setupRouter()`：注册所有 HTTP 路由。
 - `GET /health`：返回服务当前是否可以响应请求。
