@@ -1,12 +1,38 @@
 package main
 
 import (
-	"fmt"
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/gin-gonic/gin"
 )
 
-var c, python, java bool
+func serverAddress() string {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	return ":" + port
+}
+
+func setupRouter() *gin.Engine {
+	router := gin.Default()
+
+	router.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"status": "ok",
+		})
+	})
+
+	return router
+}
 
 func main() {
-	fmt.Println("Hello, World!")
+	router := setupRouter()
 
+	if err := router.Run(serverAddress()); err != nil {
+		log.Fatal(err)
+	}
 }

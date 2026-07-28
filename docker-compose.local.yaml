@@ -1,0 +1,10 @@
+name: go-everywhere-local
+
+services:
+  api:
+    image: ${IMAGE:-go-everywhere:dev}
+    pull_policy: never
+    environment:
+      PORT: ${PORT:-8080}
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
