@@ -13,6 +13,13 @@ make dev
 make test
 ```
 
+## Endpoints
+
+```shell
+curl http://localhost:8080/health
+curl "http://localhost:8080/greet?name=Shawn"
+```
+
 ## Local Docker Simulation
 
 ```shell

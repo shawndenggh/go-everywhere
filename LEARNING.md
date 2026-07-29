@@ -20,3 +20,18 @@
 
 - `make env`、`make install`、`make dev` 和 `make test` 通过。
 - `make docker-build`、`make docker-run` 和 `make docker-down` 通过，`/health` 返回 HTTP 200 和预期 JSON。
+
+## 阶段 2：处理查询参数和输入错误
+
+- 日期：2026-07-29
+
+### 本阶段实现
+
+- 新增 `GET /greet?name=Shawn`，使用 `c.Query()` 读取查询参数并返回动态 JSON 问候语。
+- 使用标准库清理参数两侧空白；缺少或只包含空白的 `name` 时返回 HTTP 400 和统一 JSON 错误。
+- 使用表格驱动测试覆盖有效参数、缺少参数和空白参数，并检查状态码、Content-Type 和 JSON 内容。
+
+### 验证结果
+
+- `go mod tidy` 未产生依赖变更。
+- `gofmt`、`go vet ./...` 和 `go test -race ./...` 通过。
