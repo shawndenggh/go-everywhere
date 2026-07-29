@@ -24,6 +24,7 @@
 ## 阶段 2：处理查询参数和输入错误
 
 - 日期：2026-07-29
+- Pull Request：#3 `feat: learn Gin query parameter validation`
 
 ### 本阶段实现
 
