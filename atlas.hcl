@@ -13,7 +13,7 @@ data "external_schema" "gorm" {
 env "gorm" {
   src = data.external_schema.gorm.url
   url = getenv("DATABASE_URL")
-  dev = getenv("ATLAS_DEV_DATABASE_URL")
+  dev = urlsetpath(getenv("DATABASE_URL"), "go_everywhere_dev")
 
   migration {
     dir = "file://migrations"

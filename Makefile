@@ -32,10 +32,10 @@ dev: db db-migrate
 	mise exec -- go run .
 
 test: db db-migrate
-	TEST_DATABASE_URL="$(DATABASE_URL)" mise exec -- go test ./...
+	mise exec -- go test ./...
 
 docker-build:
-	docker build --tag $(IMAGE) .
+	docker build --tag go-everywhere:dev .
 
 docker-run: db db-migrate
 	$(LOCAL_COMPOSE) up --detach api

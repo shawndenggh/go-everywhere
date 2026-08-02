@@ -318,9 +318,9 @@ func TestConcurrentRegistrationKeepsEmailUnique(t *testing.T) {
 
 func testDatabase(t *testing.T) *gorm.DB {
 	t.Helper()
-	databaseURL := os.Getenv("TEST_DATABASE_URL")
+	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
+		t.Skip("DATABASE_URL is not set")
 	}
 	database, err := gorm.Open(postgres.Open(databaseURL), &gorm.Config{
 		Logger:         logger.Default.LogMode(logger.Silent),
