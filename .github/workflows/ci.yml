@@ -20,8 +20,6 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      ATLAS: atlas
 
     steps:
       - name: Check out repository
@@ -39,10 +37,10 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
 
-      - name: Set up Atlas
-        uses: ariga/setup-atlas@v0
+      - name: Set up Atlas with mise
+        uses: jdx/mise-action@v4
         with:
-          version: v1.3.0
+          install_args: atlas
 
       - name: Check dependencies
         run: |
@@ -60,8 +58,7 @@ jobs:
       - name: Apply and verify migrations
         run: |
           make db-migrate
-          make db-migrate
-          atlas migrate status --env gorm
+          mise exec -- atlas migrate status --env gorm
 
       - name: Check formatting
         run: |
