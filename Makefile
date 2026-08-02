@@ -20,9 +20,15 @@ db: env
 db-down: env
 	$(LOAD_ENV); $(DB_COMPOSE) down --volumes
 
-db-diff: db
-	@$(DB_COMPOSE) exec -T postgres sh -ec 'createdb -U "$$POSTGRES_USER" go_everywhere_dev 2>/dev/null || test "$$(psql -U "$$POSTGRES_USER" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '\''go_everywhere_dev'\''")" = 1'
-	$(LOAD_ENV); $(ATLAS) migrate diff --env gorm
+db-diff: env
+	@set -e; \
+		printf "Migration name: "; \
+		read -r name; \
+		test -n "$$name" || { echo "migration name is required"; exit 1; }; \
+		$(MAKE) --no-print-directory db; \
+		$(DB_COMPOSE) exec -T postgres sh -ec 'createdb -U "$$POSTGRES_USER" go_everywhere_dev 2>/dev/null || test "$$(psql -U "$$POSTGRES_USER" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '\''go_everywhere_dev'\''")" = 1'; \
+		$(LOAD_ENV); \
+		$(ATLAS) migrate diff "$$name" --env gorm
 
 db-migrate: env
 	$(LOAD_ENV); $(ATLAS) migrate apply --env gorm

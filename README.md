@@ -18,6 +18,7 @@ make test
 
 `make env` copies the local defaults from `.env.example`. Database commands load
 `.env`, and `DATABASE_URL` selects the database to migrate.
+`make db-diff` prompts for the new migration name.
 
 ```shell
 make db

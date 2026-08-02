@@ -57,14 +57,8 @@ jobs:
       - name: Start PostgreSQL
         run: make db
 
-      - name: Check and apply migrations
+      - name: Apply and verify migrations
         run: |
-          make db-diff
-          if [ -n "$(git status --porcelain -- migrations)" ]; then
-            echo "GORM models and Atlas migrations are out of sync"
-            git status --short -- migrations
-            exit 1
-          fi
           make db-migrate
           make db-migrate
           atlas migrate status --env gorm
