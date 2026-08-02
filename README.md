@@ -45,6 +45,9 @@ curl -b cookies.txt \
 
 ## Local Docker Simulation
 
+Infrastructure is defined in `docker-compose.local.yaml`. The separate
+`docker-compose.app.yaml` runs the API on the local infrastructure network.
+
 ```shell
 make docker-build
 make docker-run

@@ -1,4 +1,6 @@
 IMAGE ?= go-everywhere:dev
+LOCAL_COMPOSE = docker compose -f docker-compose.local.yaml
+APP_COMPOSE = docker compose -f docker-compose.app.yaml
 
 -include .env
 ATLAS_DEV_DATABASE_URL ?= postgres://go_everywhere:go_everywhere@localhost:5432/go_everywhere_dev?sslmode=disable
@@ -20,7 +22,7 @@ install:
 	mise exec -- go mod download
 
 db-up:
-	docker compose -f docker-compose.local.yaml up --detach --wait postgres
+	$(LOCAL_COMPOSE) up --detach --wait postgres
 
 atlas-diff: db-up
 	mise exec -- atlas migrate diff $(NAME) --env gorm
@@ -38,7 +40,8 @@ docker-build:
 	docker build --tag $(IMAGE) .
 
 docker-run: db-up migrate
-	docker compose -f docker-compose.local.yaml up --detach api
+	$(APP_COMPOSE) up --detach api
 
 docker-down:
-	docker compose -f docker-compose.local.yaml down
+	$(APP_COMPOSE) down
+	$(LOCAL_COMPOSE) down

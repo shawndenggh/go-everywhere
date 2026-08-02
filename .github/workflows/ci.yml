@@ -48,6 +48,11 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
 
+      - name: Check Compose configuration
+        run: |
+          docker compose -f docker-compose.local.yaml config --quiet
+          docker compose -f docker-compose.app.yaml config --quiet
+
       - name: Start PostgreSQL
         run: docker compose -f docker-compose.local.yaml up --detach --wait postgres
 
