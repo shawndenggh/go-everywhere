@@ -61,13 +61,7 @@ jobs:
           mise exec -- atlas migrate status --env gorm
 
       - name: Check formatting
-        run: |
-          unformatted="$(gofmt -l $(git ls-files '*.go'))"
-          if [ -n "$unformatted" ]; then
-            echo "These Go files need formatting:"
-            echo "$unformatted"
-            exit 1
-          fi
+        run: make fmt-check
 
       - name: Vet
         run: go vet ./...

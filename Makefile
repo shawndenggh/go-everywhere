@@ -4,7 +4,7 @@ LOAD_ENV = set -a; . "$(abspath $(ENV_FILE))"; set +a
 LOCAL_COMPOSE = docker compose -f docker-compose.local.yaml
 DB_COMPOSE = docker compose -f docker-compose.db.yaml
 
-.PHONY: env install db db-down db-diff db-migrate dev test docker-build docker-run docker-down
+.PHONY: env install fmt-check db db-down db-diff db-migrate dev test docker-build docker-run docker-down
 
 env:
 	@test -f "$(ENV_FILE)" || cp .env.example "$(ENV_FILE)"
@@ -12,6 +12,14 @@ env:
 install:
 	mise install
 	mise exec -- go mod download
+
+fmt-check:
+	@unformatted="$$(gofmt -l $$(git ls-files '*.go'))"; \
+		if test -n "$$unformatted"; then \
+			echo "These Go files need formatting:"; \
+			echo "$$unformatted"; \
+			exit 1; \
+		fi
 
 db: env
 	@docker network inspect go-everywhere >/dev/null 2>&1 || docker network create go-everywhere >/dev/null
