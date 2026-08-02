@@ -50,11 +50,11 @@ jobs:
 
       - name: Check Compose configuration
         run: |
+          docker compose -f docker-compose.db.yaml config --quiet
           docker compose -f docker-compose.local.yaml config --quiet
-          docker compose -f docker-compose.app.yaml config --quiet
 
       - name: Start PostgreSQL
-        run: docker compose -f docker-compose.local.yaml up --detach --wait postgres
+        run: make db
 
       - name: Check and apply migrations
         run: |
@@ -85,4 +85,4 @@ jobs:
 
       - name: Stop PostgreSQL
         if: always()
-        run: docker compose -f docker-compose.local.yaml down --volumes
+        run: make db-down

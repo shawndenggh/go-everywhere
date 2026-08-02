@@ -13,7 +13,7 @@
 - 使用 `PORT` 配置启动端口，支持 `.env` 本地开发配置，未配置时默认使用 `8080`。
 - Makefile 提供环境初始化、依赖安装、本地开发、测试和 Docker 运行命令。
 - 使用多阶段 Docker 构建生成非 root、Gin release 模式的最小运行镜像。
-- 使用 `docker-compose.local.yaml` 运行本地基础设施，使用 `docker-compose.app.yaml` 运行已构建 API 镜像，模拟部署时的环境变量注入和容器启动方式。
+- 使用 `docker-compose.db.yaml` 运行本地基础设施，使用 `docker-compose.local.yaml` 运行已构建 API 镜像；两个 Compose project 通过共享 Docker network 通信。
 - GitHub Actions 在 Pull Request 和 `main` 推送时执行依赖、格式、静态检查及竞态测试。
 
 ### 验证结果

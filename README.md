@@ -17,9 +17,10 @@ make test
 ## Database Migrations
 
 ```shell
-make db-up
+make db
 make migrate
 make atlas-diff NAME=describe_schema_change
+make db-down
 ```
 
 ## Endpoints
@@ -45,11 +46,14 @@ curl -b cookies.txt \
 
 ## Local Docker Simulation
 
-Infrastructure is defined in `docker-compose.local.yaml`. The separate
-`docker-compose.app.yaml` runs the API on the local infrastructure network.
+Infrastructure is defined in `docker-compose.db.yaml`. The separate
+`docker-compose.local.yaml` runs the locally built API image on the same Docker
+network. Both projects join `DOCKER_NETWORK`, so the API reaches PostgreSQL at
+`postgres:5432`.
 
 ```shell
 make docker-build
 make docker-run
 make docker-down
+make db-down
 ```
