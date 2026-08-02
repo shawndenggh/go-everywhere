@@ -25,6 +25,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Load local environment
+        run: |
+          make env
+          cat .env >> "$GITHUB_ENV"
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -32,22 +37,38 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
 
+      - name: Set up Atlas with mise
+        uses: jdx/mise-action@v4
+        with:
+          install_args: atlas
+
       - name: Check dependencies
         run: |
           go mod tidy
           git diff --exit-code -- go.mod go.sum
 
-      - name: Check formatting
+      - name: Check Compose configuration
         run: |
-          unformatted="$(gofmt -l $(git ls-files '*.go'))"
-          if [ -n "$unformatted" ]; then
-            echo "These Go files need formatting:"
-            echo "$unformatted"
-            exit 1
-          fi
+          docker compose -f docker-compose.db.yaml config --quiet
+          docker compose -f docker-compose.local.yaml config --quiet
+
+      - name: Start PostgreSQL
+        run: make db
+
+      - name: Apply and verify migrations
+        run: |
+          make db-migrate
+          mise exec -- atlas migrate status --env local
+
+      - name: Check formatting
+        run: make fmt-check
 
       - name: Vet
         run: go vet ./...
 
       - name: Test with race detector
         run: go test -race ./...
+
+      - name: Stop PostgreSQL
+        if: always()
+        run: make db-down

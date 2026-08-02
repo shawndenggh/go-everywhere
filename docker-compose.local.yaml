@@ -5,6 +5,16 @@ services:
     image: ${IMAGE:-go-everywhere:dev}
     pull_policy: never
     environment:
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable
       PORT: ${PORT:-8080}
+    networks:
+      - go-everywhere
     ports:
       - "${PORT:-8080}:${PORT:-8080}"
+
+networks:
+  go-everywhere:
+    name: go-everywhere
+    external: true
