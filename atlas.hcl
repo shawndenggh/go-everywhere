@@ -21,7 +21,8 @@ env "gorm" {
   dev = urlsetpath(getenv("DATABASE_URL"), var.dev_database)
 
   migration {
-    dir = "file://migrations"
+    dir              = "file://migrations"
+    revisions_schema = "public"
   }
 
   format {
