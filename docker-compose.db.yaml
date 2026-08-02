@@ -4,9 +4,9 @@ services:
   postgres:
     image: postgres:18.4-alpine
     environment:
-      POSTGRES_DB: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: go_everywhere
       POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 2s
@@ -15,9 +15,8 @@ services:
     networks:
       - go-everywhere
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "5432:5432"
     volumes:
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-create-dev-database.sql:ro
       - postgres-data:/var/lib/postgresql
 
 networks:
@@ -27,3 +26,5 @@ networks:
 
 volumes:
   postgres-data:
+    name: postgres-data
+    driver: local

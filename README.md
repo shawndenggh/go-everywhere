@@ -21,7 +21,7 @@ make test
 
 ```shell
 make db
-make db-diff NAME=describe_schema_change
+make db-diff
 make db-migrate
 make db-down
 ```

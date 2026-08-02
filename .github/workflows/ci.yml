@@ -59,7 +59,7 @@ jobs:
 
       - name: Check and apply migrations
         run: |
-          make db-diff NAME=ci_schema_check
+          make db-diff
           if [ -n "$(git status --porcelain -- migrations)" ]; then
             echo "GORM models and Atlas migrations are out of sync"
             git status --short -- migrations

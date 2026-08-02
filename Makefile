@@ -1,10 +1,8 @@
 ATLAS ?= mise exec -- atlas
 ENV_FILE ?= .env
+LOAD_ENV = set -a; . "$(abspath $(ENV_FILE))"; set +a
 LOCAL_COMPOSE = docker compose -f docker-compose.local.yaml
 DB_COMPOSE = docker compose -f docker-compose.db.yaml
-
--include $(ENV_FILE)
-.EXPORT_ALL_VARIABLES:
 
 .PHONY: env install db db-down db-diff db-migrate dev test docker-build docker-run docker-down
 
@@ -17,28 +15,29 @@ install:
 
 db: env
 	@docker network inspect go-everywhere >/dev/null 2>&1 || docker network create go-everywhere >/dev/null
-	$(DB_COMPOSE) up --detach --wait
+	$(LOAD_ENV); $(DB_COMPOSE) up --detach --wait
 
-db-down:
-	$(DB_COMPOSE) down --volumes
+db-down: env
+	$(LOAD_ENV); $(DB_COMPOSE) down --volumes
 
 db-diff: db
-	$(ATLAS) migrate diff $(NAME) --env gorm
+	@$(DB_COMPOSE) exec -T postgres sh -ec 'createdb -U "$$POSTGRES_USER" go_everywhere_dev 2>/dev/null || test "$$(psql -U "$$POSTGRES_USER" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '\''go_everywhere_dev'\''")" = 1'
+	$(LOAD_ENV); $(ATLAS) migrate diff --env gorm
 
 db-migrate: env
-	$(ATLAS) migrate apply --env gorm
+	$(LOAD_ENV); $(ATLAS) migrate apply --env gorm
 
 dev: db db-migrate
-	mise exec -- go run .
+	$(LOAD_ENV); mise exec -- go run .
 
 test: db db-migrate
-	mise exec -- go test ./...
+	$(LOAD_ENV); mise exec -- go test ./...
 
 docker-build:
 	docker build --tag go-everywhere:dev .
 
 docker-run: db db-migrate
-	$(LOCAL_COMPOSE) up --detach api
+	$(LOAD_ENV); $(LOCAL_COMPOSE) up --detach api
 
-docker-down:
-	$(LOCAL_COMPOSE) down
+docker-down: env
+	$(LOAD_ENV); $(LOCAL_COMPOSE) down
