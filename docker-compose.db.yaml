@@ -4,16 +4,16 @@ services:
   postgres:
     image: postgres:18.4-alpine
     environment:
-      POSTGRES_DB: go_everywhere
-      POSTGRES_PASSWORD: go_everywhere
-      POSTGRES_USER: go_everywhere
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U go_everywhere -d go_everywhere"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 2s
       timeout: 5s
       retries: 15
     networks:
-      - local-development
+      - go-everywhere
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -21,8 +21,8 @@ services:
       - postgres-data:/var/lib/postgresql
 
 networks:
-  local-development:
-    name: ${DOCKER_NETWORK:-go-everywhere-local-network}
+  go-everywhere:
+    name: ${DOCKER_NETWORK:-go-everywhere}
     external: true
 
 volumes:

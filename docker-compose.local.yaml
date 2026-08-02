@@ -7,14 +7,14 @@ services:
     environment:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
-      DATABASE_URL: postgres://go_everywhere:go_everywhere@postgres:5432/go_everywhere?sslmode=disable
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable
       PORT: ${PORT:-8080}
     networks:
-      - local-development
+      - go-everywhere
     ports:
       - "${PORT:-8080}:${PORT:-8080}"
 
 networks:
-  local-development:
-    name: ${DOCKER_NETWORK:-go-everywhere-local-network}
+  go-everywhere:
+    name: ${DOCKER_NETWORK:-go-everywhere}
     external: true
