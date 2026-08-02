@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -38,10 +39,68 @@ func TestServerAddress(t *testing.T) {
 	}
 }
 
+func TestLoadApplicationConfig(t *testing.T) {
+	t.Run("defaults", func(t *testing.T) {
+		t.Setenv("DATABASE_URL", "postgres://localhost/example")
+		t.Setenv("CORS_ALLOWED_ORIGINS", "")
+		t.Setenv("COOKIE_SECURE", "")
+
+		config, err := loadApplicationConfig()
+		if err != nil {
+			t.Fatalf("loadApplicationConfig() error = %v", err)
+		}
+		if len(config.allowedOrigin) != 1 || config.allowedOrigin[0] != defaultAllowedOrigin {
+			t.Errorf("allowed origins = %#v", config.allowedOrigin)
+		}
+		if config.cookieSecure {
+			t.Error("cookieSecure = true, want false")
+		}
+	})
+
+	t.Run("multiple exact origins", func(t *testing.T) {
+		t.Setenv("DATABASE_URL", "postgres://localhost/example")
+		t.Setenv("CORS_ALLOWED_ORIGINS", "https://app.example.com, http://localhost:3000")
+		t.Setenv("COOKIE_SECURE", "true")
+
+		config, err := loadApplicationConfig()
+		if err != nil {
+			t.Fatalf("loadApplicationConfig() error = %v", err)
+		}
+		if len(config.allowedOrigin) != 2 || !config.cookieSecure {
+			t.Errorf("config = %#v", config)
+		}
+	})
+
+	for _, tt := range []struct {
+		name       string
+		database   string
+		origins    string
+		secure     string
+		wantErrMsg string
+	}{
+		{name: "database required", origins: defaultAllowedOrigin, wantErrMsg: "DATABASE_URL is required"},
+		{name: "wildcard rejected", database: "postgres://localhost/example", origins: "*", wantErrMsg: "cannot use *"},
+		{name: "origin path rejected", database: "postgres://localhost/example", origins: "https://app.example.com/path", wantErrMsg: "invalid CORS origin"},
+		{name: "non HTTP origin rejected", database: "postgres://localhost/example", origins: "ftp://app.example.com", wantErrMsg: "invalid CORS origin"},
+		{name: "invalid cookie flag", database: "postgres://localhost/example", origins: defaultAllowedOrigin, secure: "sometimes", wantErrMsg: "COOKIE_SECURE"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("DATABASE_URL", tt.database)
+			t.Setenv("CORS_ALLOWED_ORIGINS", tt.origins)
+			t.Setenv("COOKIE_SECURE", tt.secure)
+
+			_, err := loadApplicationConfig()
+			if err == nil || !strings.Contains(err.Error(), tt.wantErrMsg) {
+				t.Fatalf("error = %v, want message containing %q", err, tt.wantErrMsg)
+			}
+		})
+	}
+}
+
 func TestHealth(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
-	router := setupRouter()
+	router := setupRouter(nil)
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/health", nil)
 
@@ -102,7 +161,7 @@ func TestGreet(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			router := setupRouter()
+			router := setupRouter(nil)
 			recorder := httptest.NewRecorder()
 			request := httptest.NewRequest(http.MethodGet, tt.target, nil)
 
