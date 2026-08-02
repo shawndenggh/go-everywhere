@@ -58,14 +58,14 @@ jobs:
 
       - name: Check and apply migrations
         run: |
-          atlas migrate diff ci_schema_check --env gorm
+          make db-diff NAME=ci_schema_check
           if [ -n "$(git status --porcelain -- migrations)" ]; then
             echo "GORM models and Atlas migrations are out of sync"
             git status --short -- migrations
             exit 1
           fi
-          atlas migrate apply --env gorm
-          atlas migrate apply --env gorm
+          make db-migrate
+          make db-migrate
           atlas migrate status --env gorm
 
       - name: Check formatting

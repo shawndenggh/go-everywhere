@@ -13,7 +13,7 @@ PORT ?= 8080
 POSTGRES_PORT ?= 5432
 export ATLAS_DEV_DATABASE_URL COOKIE_SECURE CORS_ALLOWED_ORIGINS DATABASE_URL DOCKER_NETWORK IMAGE PORT POSTGRES_PORT
 
-.PHONY: env install db db-down atlas-diff migrate dev test docker-build docker-run docker-down
+.PHONY: env install db db-down db-diff db-migrate atlas-diff migrate dev test docker-build docker-run docker-down
 
 env:
 	@test -f .env || cp .env.example .env
@@ -29,22 +29,26 @@ db:
 db-down:
 	$(DB_COMPOSE) down --volumes
 
-atlas-diff: db
+db-diff: db
 	mise exec -- atlas migrate diff $(NAME) --env gorm
 
-migrate:
+db-migrate:
 	mise exec -- atlas migrate apply --env gorm
 
-dev: db migrate
+atlas-diff: db-diff
+
+migrate: db-migrate
+
+dev: db db-migrate
 	mise exec -- go run .
 
-test: db migrate
+test: db db-migrate
 	TEST_DATABASE_URL="$(DATABASE_URL)" mise exec -- go test ./...
 
 docker-build:
 	docker build --tag $(IMAGE) .
 
-docker-run: db migrate
+docker-run: db db-migrate
 	$(LOCAL_COMPOSE) up --detach api
 
 docker-down:

@@ -18,8 +18,8 @@ make test
 
 ```shell
 make db
-make migrate
-make atlas-diff NAME=describe_schema_change
+make db-diff NAME=describe_schema_change
+make db-migrate
 make db-down
 ```
 

@@ -47,7 +47,7 @@
 - 使用 bcrypt 保存密码哈希，随机会话与 CSRF Token 只以 SHA-256 哈希写入 PostgreSQL；登录会话有效期为七天并支持多设备独立注销。
 - 使用精确 Origin 白名单、凭据 CORS、HttpOnly 会话 Cookie 和会话绑定的双令牌 CSRF 校验保护跨域请求。
 - 使用 GORM 访问 PostgreSQL，并由固定版本的 Atlas GORM Provider 根据模型生成和校验版本化迁移；应用启动时不执行 `AutoMigrate`。
-- Compose 提供 PostgreSQL 18.4 应用库和独立 Atlas dev 数据库，Makefile 统一数据库启动、迁移、测试和 Docker 运行命令。
+- Compose 提供 PostgreSQL 18.4 应用库和独立 Atlas dev 数据库，Makefile 统一数据库启动、迁移生成、迁移执行、测试和 Docker 运行命令。
 
 ### 验证结果
 
