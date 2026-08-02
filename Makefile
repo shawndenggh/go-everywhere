@@ -34,9 +34,14 @@ db-diff: env
 		read -r name; \
 		test -n "$$name" || { echo "migration name is required"; exit 1; }; \
 		$(MAKE) --no-print-directory db; \
-		$(DB_COMPOSE) exec -T postgres sh -ec 'createdb -U "$$POSTGRES_USER" go_everywhere_dev 2>/dev/null || test "$$(psql -U "$$POSTGRES_USER" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '\''go_everywhere_dev'\''")" = 1'; \
 		$(LOAD_ENV); \
-		$(ATLAS) migrate diff "$$name" --env gorm
+		dev_database="go_everywhere_dev_$$(date +%s)_$$$$"; \
+		cleanup() { \
+			$(DB_COMPOSE) exec -T postgres sh -ec 'dropdb --if-exists --force -U "$$POSTGRES_USER" "$$1"' -- "$$dev_database" >/dev/null 2>&1 || true; \
+		}; \
+		trap cleanup EXIT HUP INT TERM; \
+		$(DB_COMPOSE) exec -T postgres sh -ec 'createdb -U "$$POSTGRES_USER" "$$1"' -- "$$dev_database"; \
+		$(ATLAS) migrate diff "$$name" --env gorm --var "dev_database=$$dev_database"
 
 db-migrate: env
 	$(LOAD_ENV); $(ATLAS) migrate apply --env gorm

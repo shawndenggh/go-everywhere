@@ -10,10 +10,15 @@ data "external_schema" "gorm" {
   ]
 }
 
+variable "dev_database" {
+  type    = string
+  default = "atlas_dev_database_is_required"
+}
+
 env "gorm" {
   src = data.external_schema.gorm.url
   url = getenv("DATABASE_URL")
-  dev = urlsetpath(getenv("DATABASE_URL"), "go_everywhere_dev")
+  dev = urlsetpath(getenv("DATABASE_URL"), var.dev_database)
 
   migration {
     dir = "file://migrations"
