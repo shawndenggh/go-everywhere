@@ -16,7 +16,7 @@ install:
 	mise exec -- go mod download
 
 db: env
-	@docker network inspect "$(DOCKER_NETWORK)" >/dev/null 2>&1 || docker network create "$(DOCKER_NETWORK)" >/dev/null
+	@docker network inspect go-everywhere >/dev/null 2>&1 || docker network create go-everywhere >/dev/null
 	$(DB_COMPOSE) up --detach --wait
 
 db-down:

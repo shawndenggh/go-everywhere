@@ -16,5 +16,5 @@ services:
 
 networks:
   go-everywhere:
-    name: ${DOCKER_NETWORK:-go-everywhere}
+    name: go-everywhere
     external: true

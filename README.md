@@ -51,8 +51,8 @@ curl -b cookies.txt \
 
 Infrastructure is defined in `docker-compose.db.yaml`. The separate
 `docker-compose.local.yaml` runs the locally built API image on the same Docker
-network. Both projects join `DOCKER_NETWORK`, so the API reaches PostgreSQL at
-`postgres:5432`.
+network. Both projects join the external `go-everywhere` network, so the API
+reaches PostgreSQL at `postgres:5432`.
 
 ```shell
 make docker-build
