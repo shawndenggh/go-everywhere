@@ -4,7 +4,7 @@ LOAD_ENV = set -a; . "$(abspath $(ENV_FILE))"; set +a
 LOCAL_COMPOSE = docker compose -f docker-compose.local.yaml
 DB_COMPOSE = docker compose -f docker-compose.db.yaml
 
-.PHONY: env install fmt-check db db-down db-diff db-migrate dev test docker-build docker-run docker-down
+.PHONY: env install fmt-check db db-down db-diff db-migrate db-migration-build dev test docker-build docker-run docker-down
 
 env:
 	@test -f "$(ENV_FILE)" || cp .env.example "$(ENV_FILE)"
@@ -41,10 +41,13 @@ db-diff: env
 		}; \
 		trap cleanup EXIT HUP INT TERM; \
 		$(DB_COMPOSE) exec -T postgres sh -ec 'createdb -U "$$POSTGRES_USER" "$$1"' -- "$$dev_database"; \
-		$(ATLAS) migrate diff "$$name" --env gorm --var "dev_database=$$dev_database"
+		$(ATLAS) migrate diff "$$name" --env local --var "dev_database=$$dev_database"
 
 db-migrate: env
-	$(LOAD_ENV); $(ATLAS) migrate apply --env gorm
+	$(LOAD_ENV); $(ATLAS) migrate apply --env local
+
+db-migration-build:
+	docker build --file migrations/Dockerfile --tag db-migration:dev .
 
 dev: db db-migrate
 	$(LOAD_ENV); mise exec -- go run .

@@ -24,8 +24,15 @@ make test
 make db
 make db-diff
 make db-migrate
+make db-migration-build
 make db-down
 ```
+
+`make db-migration-build` packages Atlas, the versioned SQL files, and
+`atlas.sum` as the local `db-migration:dev` image. The image runs pending
+migrations on startup using `DATABASE_URL`. Migration generation uses the
+`local` environment in the root `atlas.hcl`; local development and CI also use
+it to apply migrations. The migration image uses the `prod` environment.
 
 ## Endpoints
 

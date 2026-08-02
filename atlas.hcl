@@ -15,7 +15,7 @@ variable "dev_database" {
   default = "atlas_dev_database_is_required"
 }
 
-env "gorm" {
+env "local" {
   src = data.external_schema.gorm.url
   url = getenv("DATABASE_URL")
   dev = urlsetpath(getenv("DATABASE_URL"), var.dev_database)
@@ -29,5 +29,14 @@ env "gorm" {
     migrate {
       diff = "{{ sql . \"  \" }}"
     }
+  }
+}
+
+env "prod" {
+  url = getenv("DATABASE_URL")
+
+  migration {
+    dir              = "file://migrations"
+    revisions_schema = "public"
   }
 }

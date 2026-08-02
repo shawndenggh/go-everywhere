@@ -47,10 +47,12 @@
 - 使用 bcrypt 保存密码哈希，随机会话与 CSRF Token 只以 SHA-256 哈希写入 PostgreSQL；登录会话有效期为七天并支持多设备独立注销。
 - 使用精确 Origin 白名单、凭据 CORS、HttpOnly 会话 Cookie 和会话绑定的双令牌 CSRF 校验保护跨域请求。
 - 使用 GORM 访问 PostgreSQL，并由固定版本的 Atlas GORM Provider 根据模型生成和校验版本化迁移；应用启动时不执行 `AutoMigrate`。
+- 根目录的 `atlas.hcl` 使用 `local` 环境支持本地开发和 CI，使用 `prod` 环境执行生产迁移；独立的 `db-migration` 镜像复用该配置且不包含 Go 源码或 GORM Provider。
 - Compose 提供 PostgreSQL 18.4 应用库和独立 Atlas dev 数据库，Makefile 统一数据库启动、迁移生成、迁移执行、测试和 Docker 运行命令。
 
 ### 验证结果
 
 - Atlas 首次迁移、重复应用、迁移状态检查及 GORM 模型同步检查通过。
+- `db-migration:dev` 镜像构建成功，并在空 PostgreSQL 数据库完成首次迁移和重复执行无待处理迁移验证。
 - `go mod tidy`、`gofmt`、`go vet ./...`、`go test -race ./...`、Compose 配置检查和 `git diff --check` 通过。
 - Docker 镜像构建与 Compose 启动通过；真实 HTTP 流程完成注册、资料读取、CSRF 恢复、昵称修改、注销及注销后拒绝访问。
