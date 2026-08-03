@@ -4,7 +4,7 @@ LOAD_ENV = set -a; . "$(abspath $(ENV_FILE))"; set +a
 LOCAL_COMPOSE = docker compose -f docker-compose.local.yaml
 DB_COMPOSE = docker compose -f docker-compose.db.yaml
 
-.PHONY: env install fmt-check db db-down db-diff db-migrate db-migration-build dev test docker-build docker-run docker-down
+.PHONY: env install fmt-check db db-down db-diff db-migrate db-migrate-status db-migration-build dev test docker-build docker-run docker-down
 
 env:
 	@test -f "$(ENV_FILE)" || cp .env.example "$(ENV_FILE)"
@@ -45,6 +45,9 @@ db-diff: env
 
 db-migrate: env
 	$(LOAD_ENV); $(ATLAS) migrate apply --env local
+
+db-migrate-status: env
+	$(LOAD_ENV); $(ATLAS) migrate status --env local
 
 db-migration-build:
 	docker build --file migrations/Dockerfile --tag db-migration:dev .

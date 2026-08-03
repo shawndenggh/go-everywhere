@@ -58,7 +58,7 @@ jobs:
       - name: Apply and verify migrations
         run: |
           make db-migrate
-          mise exec -- atlas migrate status --env local
+          make db-migrate-status
 
       - name: Check formatting
         run: make fmt-check
