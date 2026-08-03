@@ -24,6 +24,7 @@ make test
 make db
 make db-diff
 make db-migrate
+make db-migrate-status
 make db-migration-build
 make db-down
 ```
